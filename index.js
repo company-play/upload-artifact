@@ -1,7 +1,10 @@
-// The fast-artifact step: runs the native binary with this action's name, upload or download. The
-// binary reads the inputs (INPUT_*), the runtime token and results URL, GITHUB_OUTPUT and the rest
-// from this action's environment. A runner hands that token only to a JavaScript or a container
-// action, so this file is the whole of the JavaScript: it is written out when a release is cut.
+// The fast-artifact step: runs the native binary with this action's command, upload or download,
+// and in a release the stock release it behaves as. The binary reads the inputs (INPUT_*), the
+// runtime token and results URL, GITHUB_OUTPUT and the rest from this action's environment. A
+// runner hands that token only to a JavaScript or a container action, so this file is the whole
+// of the JavaScript: it is written out when a release is cut. The step ends as the binary ends;
+// a step the binary does not cover as the stock release has its one error line, written by the
+// binary, and a status that is not 0.
 'use strict'
 
 const fs = require('fs')
@@ -52,7 +55,7 @@ if (!binary) {
       'It is also looked for at the path in FAST_ARTIFACT_BIN and as fast-artifact in each directory of PATH.'
   )
 }
-const run = spawnSync(binary, ['upload'], {stdio: 'inherit', env: process.env})
+const run = spawnSync(binary, ['upload', '--as', '4.6.2'], {stdio: 'inherit', env: process.env})
 if (run.error) {
   fail(`Running ${binary} failed: ${run.error.message}`)
 }
